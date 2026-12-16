@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Header from "../components/Header.jsx";
 import { formatPrice } from "../utils/catalog.js";
 import { getCart, saveCart } from "../utils/cart.js";
@@ -67,12 +68,12 @@ function CartPage() {
         {cart.length === 0 ? (
           <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-12 text-center">
             <h2 className="text-xl font-bold">Your cart is empty</h2>
-            <a
-              href="/pages/product.html"
+            <Link
+              to="/pages/product"
               className="mt-5 inline-block rounded-full bg-red-600 px-6 py-3 font-semibold text-white hover:bg-red-700"
             >
               Browse products
-            </a>
+            </Link>
           </section>
         ) : (
           <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
@@ -135,12 +136,12 @@ function CartPage() {
                 <span>Subtotal</span>
                 <strong>{formatPrice(subtotal)}</strong>
               </div>
-              <a
-                href="/pages/checkout.html"
+              <Link
+                to="/pages/checkout"
                 className="mt-6 block rounded-full bg-red-600 px-6 py-4 text-center text-sm font-bold uppercase text-white hover:bg-red-700"
               >
                 Proceed to checkout
-              </a>
+              </Link>
             </aside>
           </div>
         )}

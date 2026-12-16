@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Header from "../components/Header.jsx";
 import ModelPreview from "../components/ModelPreview.jsx";
 import CatalogState from "../components/CatalogState.jsx";
@@ -105,9 +105,9 @@ function ProductDetailPage() {
       <nav aria-label={"Breadcrumb"} className={"flex text-secondary font-label-sm text-label-sm mb-6"}>
         <ol className={"inline-flex items-center space-x-1 md:space-x-2"}>
           <li>
-            <a className={"hover:text-primary transition-colors"} href={"./home.html"}>
+            <Link className={"hover:text-primary transition-colors"} to="/pages/home">
               Home
-            </a>
+            </Link>
           </li>
 
           <li>
@@ -116,9 +116,9 @@ function ProductDetailPage() {
                 chevron_right
               </span>
 
-              <a className={"hover:text-primary transition-colors"} href={"./product.html"}>
+              <Link className={"hover:text-primary transition-colors"} to="/pages/product">
                 All Product
-              </a>
+              </Link>
             </div>
           </li>
 
@@ -319,9 +319,9 @@ function ProductDetailPage() {
             Information
           </span>
 
-          <a className={"text-secondary-fixed-dim hover:text-surface-white transition-colors"} href={"./about.html"}>
+          <Link className={"text-secondary-fixed-dim hover:text-surface-white transition-colors"} to="/pages/about">
             About Us
-          </a>
+          </Link>
 
           <a className={"text-secondary-fixed-dim hover:text-surface-white transition-colors"} href={"#"}>
             Shipping Policy

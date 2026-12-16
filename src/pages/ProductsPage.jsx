@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import Header from "../components/Header.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import CatalogState from "../components/CatalogState.jsx";
@@ -161,9 +162,9 @@ function ProductsPage() {
         </div>
       </div>
       <div className={"flex flex-col sm:flex-row gap-6 md:justify-end items-start text-sm"}>
-        <a className={"text-slate-400 hover:text-white transition-colors"} href={"./about.html"}>
+        <Link className={"text-slate-400 hover:text-white transition-colors"} to="/pages/about">
           About Us
-        </a>
+        </Link>
         <a className={"text-slate-400 hover:text-white transition-colors"} href={"#"}>
           Shipping Policy
         </a>

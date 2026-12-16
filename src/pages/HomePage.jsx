@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
 import Header from "../components/Header.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import CatalogState from "../components/CatalogState.jsx";
@@ -38,13 +39,13 @@ function HomePage() {
             </p>
 
             <div className={"mt-8 flex flex-wrap gap-4"}>
-              <a href={"./product.html"} className={"rounded-full bg-red-600 px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-red-500"}>
+              <Link to="/pages/product" className={"rounded-full bg-red-600 px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-red-500"}>
                 Shop now
-              </a>
+              </Link>
 
-              <a href={"./about.html"} className={"rounded-full border border-white/30 px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:border-white hover:bg-white/5"}>
+              <Link to="/pages/about" className={"rounded-full border border-white/30 px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:border-white hover:bg-white/5"}>
                 Explore more
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -88,9 +89,9 @@ function HomePage() {
             </h3>
           </div>
 
-          <a href={"./product.html"} className={"text-sm font-semibold uppercase tracking-wide text-slate-700 hover:text-red-600"}>
+          <Link to="/pages/product" className={"text-sm font-semibold uppercase tracking-wide text-slate-700 hover:text-red-600"}>
             View all →
-          </a>
+          </Link>
         </div>
 
         
@@ -186,11 +187,11 @@ function HomePage() {
         <p>© 2026 DiecastZone. All rights reserved.</p>
 
         <div className={"flex gap-6"}>
-          <a href={"./about.html"} className={"hover:text-red-600"}> About </a>
+          <Link to="/pages/about" className={"hover:text-red-600"}> About </Link>
 
-          <a href={"./product.html"} className={"hover:text-red-600"}> Products </a>
+          <Link to="/pages/product" className={"hover:text-red-600"}> Products </Link>
 
-          <a href={"./cart.html"} className={"hover:text-red-600"}> Cart </a>
+          <Link to="/pages/cart" className={"hover:text-red-600"}> Cart </Link>
         </div>
       </div>
     </footer>

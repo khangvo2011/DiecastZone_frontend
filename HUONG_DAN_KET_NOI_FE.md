@@ -864,6 +864,10 @@ const updateOrderStatus = async (orderId, currentStatus, newStatus) => {
 | **Products** | `DELETE`| `/products/:id` | **Admin** | Param: `id` | Xoá cả ảnh trên Cloudinary. |
 | **Categories**| `GET` | `/categories` | Công khai | Query: `search` | Danh sách danh mục. |
 | **Categories**| `POST`| `/categories` | **Admin** | `{ name, description }` | Tạo danh mục mới. |
+| **Categories**| `PUT` | `/categories/:id` | **Admin** | `{ name, description }` | Cập nhật danh mục. |
+| **Categories**| `DELETE`| `/categories/:id` | **Admin** | Param: `id` | Xoá danh mục; không thể xoá khi đang có sản phẩm sử dụng. |
+| **Admin Users** | `GET` | `/admin/users` | **Admin** | Query: `page, limit, search, role, isActive` | Danh sách tài khoản có phân trang và bộ lọc. |
+| **Admin Users** | `PATCH` | `/admin/users/:id/active` | **Admin** | `{ isActive: boolean }` | Khoá/mở khoá tài khoản; không thể tự khoá tài khoản đang đăng nhập. |
 | **Orders** | `POST` | `/orders` | Bearer Token | `{ items: [{ productId, quantity }], shipping, paymentMethod }` | Trừ kho nguyên tử, bù trừ lỗi. |
 | **Orders** | `GET` | `/orders/mine` | Bearer Token | Không | Lấy đơn của chính mình. |
 | **Orders** | `GET` | `/orders/:id` | Bearer Token | Param: `id` | User chỉ xem đơn mình, Admin xem tất cả. |

@@ -45,13 +45,12 @@ Khởi động lại Vite sau khi đổi biến môi trường. Backend cần b�
 - Thêm sản phẩm vào giỏ hàng, thay đổi số lượng/xóa sản phẩm; dữ liệu giỏ hàng được lưu trên trình duyệt.
 - Tạo đơn qua `POST /orders` với danh sách `productId`/`quantity`, thông tin giao hàng và phương thức thanh toán. Giá/tồn kho do backend kiểm tra.
 - Trang đơn hàng lấy danh sách của user qua `GET /orders/mine`, xem chi tiết qua `GET /orders/:id`, và hủy đơn pending qua `PATCH /orders/:id/cancel`.
-- Trang quản trị kiểm tra role admin qua `/auth/me`, có Dashboard, CRUD sản phẩm, xem/thêm danh mục, cập nhật trạng thái đơn hàng và tải đơn có phân trang/lọc.
-- Mục Users trong trang quản trị thông báo chưa tích hợp vì tài liệu API chưa cung cấp endpoint quản lý người dùng.
+- Trang quản trị kiểm tra role admin qua `/auth/me`, có Dashboard, CRUD sản phẩm/danh mục, tìm kiếm/lọc/phân trang người dùng và thao tác khoá/mở khoá tài khoản, cập nhật trạng thái đơn hàng và tải đơn có phân trang/lọc.
 - Các trang giao diện hiện có: Trang chủ, danh sách/chi tiết sản phẩm, giới thiệu, đăng nhập/đăng ký, quản trị Dashboard/sản phẩm/danh mục/người dùng/đơn hàng, giỏ hàng, thanh toán, xác nhận đơn và lịch sử đơn hàng.
 
-## API chưa nối vào giao diện
+## Ghi chú giao diện
 
-API cập nhật/xóa danh mục và API quản lý người dùng chưa được mô tả trong `HUONG_DAN_KET_NOI_FE.md`, vì vậy chưa có thao tác tương ứng trong giao diện. Trang xác nhận đơn riêng (`/pages/checkout-review.html`) hiện vẫn là giao diện mẫu; luồng checkout đang gửi đơn trực tiếp.
+Trang xác nhận đơn riêng (`/pages/checkout-review.html`) hiện vẫn là giao diện mẫu; luồng checkout đang gửi đơn trực tiếp.
 
 ## Các đường dẫn trang
 

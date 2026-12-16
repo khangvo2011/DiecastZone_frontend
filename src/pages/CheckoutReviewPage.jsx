@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
 import Header from "../components/Header.jsx";
 
 function CheckoutReviewPage() {
@@ -35,9 +36,9 @@ function CheckoutReviewPage() {
                 </p>
                 <h3 className={"mt-1 text-xl font-bold"}>Shipping information</h3>
               </div>
-              <a href={"./checkout.html"} className={"text-sm font-semibold text-red-600 hover:text-red-500"}>
+              <Link to="/pages/checkout" className={"text-sm font-semibold text-red-600 hover:text-red-500"}>
                 Edit
-              </a>
+              </Link>
             </div>
             <div className={"grid gap-5 sm:grid-cols-2"}>
               <div>
@@ -159,9 +160,13 @@ function CheckoutReviewPage() {
                 0₫
               </span>
             </div>
-            <button id={"place-order-button"} type={"button"} className={"mt-6 w-full rounded-full bg-red-600 px-6 py-4 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-red-500"}>
-              Place order
-            </button>
+            <Link
+              id="place-order-button"
+              to="/pages/checkout"
+              className="mt-6 block w-full rounded-full bg-red-600 px-6 py-4 text-center text-sm font-bold uppercase tracking-wide text-white transition hover:bg-red-500"
+            >
+              Continue checkout
+            </Link>
             <p className={"mt-4 text-center text-xs leading-5 text-slate-500"}>
               By placing your order, you confirm that the information above is
               correct.
@@ -177,9 +182,9 @@ function CheckoutReviewPage() {
         <p className={"mt-2 text-sm text-red-600"}>
           Your checkout information could not be found.
         </p>
-        <a href={"./cart.html"} className={"mt-6 inline-block rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-500"}>
+        <Link to="/pages/cart" className={"mt-6 inline-block rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-500"}>
           Return to cart
-        </a>
+        </Link>
       </div>
     </main><footer className={"border-t border-slate-200 bg-white"}>
       <div className={"mx-auto max-w-7xl px-4 py-8 text-center text-sm text-slate-500 sm:px-6 lg:px-8"}>

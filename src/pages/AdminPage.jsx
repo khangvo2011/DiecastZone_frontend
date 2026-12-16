@@ -4,12 +4,16 @@ import Header from "../components/Header.jsx";
 import {
   createCategory,
   createProduct,
+  deleteCategory,
   deleteProduct,
+  getAdminUsers,
   getAuditLogs,
   getCategories,
   getCurrentUser,
   getOrders,
   getProducts,
+  setUserActive,
+  updateCategory,
   updateOrderStatus,
   updateProduct,
 } from "../services/catalogApi.js";
@@ -160,6 +164,8 @@ function AdminCategories() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [busyCategoryId, setBusyCategoryId] = useState("");
+  const [editingCategory, setEditingCategory] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -187,17 +193,46 @@ function AdminCategories() {
     setError("");
     setNotice("");
     try {
-      await createCategory({
+      const payload = {
         name: values.get("name"),
         description: values.get("description"),
-      });
+      };
+      if (editingCategory) {
+        await updateCategory(getId(editingCategory), payload);
+        setNotice("Category updated.");
+      } else {
+        await createCategory(payload);
+        setNotice("Category created.");
+      }
       form.reset();
-      setNotice("Category created.");
+      setEditingCategory(null);
       await loadCategories();
     } catch (requestError) {
-      setError(requestError.message || "Unable to create category.");
+      setError(requestError.message || "Unable to save category.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function removeCategory(category) {
+    const categoryId = getId(category);
+    if (!window.confirm(`Delete "${category.name || "this category"}"?`)) return;
+    setBusyCategoryId(categoryId);
+    setError("");
+    setNotice("");
+    try {
+      await deleteCategory(categoryId);
+      setCategories((current) =>
+        current.filter((item) => String(getId(item)) !== String(categoryId)),
+      );
+      if (String(getId(editingCategory)) === String(categoryId)) {
+        setEditingCategory(null);
+      }
+      setNotice("Category deleted.");
+    } catch (requestError) {
+      setError(requestError.message || "Unable to delete category.");
+    } finally {
+      setBusyCategoryId("");
     }
   }
 
@@ -211,6 +246,7 @@ function AdminCategories() {
       )}
 
       <form
+        key={editingCategory ? getId(editingCategory) : "new-category"}
         className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2"
         onSubmit={handleSubmit}
       >
@@ -218,6 +254,7 @@ function AdminCategories() {
           Category name
           <input
             className="mt-2 block w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal"
+            defaultValue={editingCategory?.name || ""}
             maxLength={100}
             name="name"
             required
@@ -227,17 +264,35 @@ function AdminCategories() {
           Description
           <input
             className="mt-2 block w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal"
+            defaultValue={editingCategory?.description || ""}
             maxLength={500}
             name="description"
           />
         </label>
-        <button
-          className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60 sm:col-span-2 sm:justify-self-start"
-          disabled={saving}
-          type="submit"
-        >
-          {saving ? "Creating..." : "Add category"}
-        </button>
+        <div className="flex flex-wrap gap-3 sm:col-span-2">
+          <button
+            className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+            disabled={saving || Boolean(busyCategoryId)}
+            type="submit"
+          >
+            {saving
+              ? editingCategory
+                ? "Saving..."
+                : "Creating..."
+              : editingCategory
+                ? "Save category"
+                : "Add category"}
+          </button>
+          {editingCategory && (
+            <button
+              className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50"
+              onClick={() => setEditingCategory(null)}
+              type="button"
+            >
+              Cancel
+            </button>
+          )}
+        </div>
       </form>
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
@@ -251,21 +306,45 @@ function AdminCategories() {
         ) : (
           <ul className="divide-y divide-slate-100">
             {categories.map((category) => (
-              <li className="px-5 py-4" key={getItemId(category)}>
-                <p className="font-semibold">{category.name || "Unnamed category"}</p>
-                {category.description && (
-                  <p className="mt-1 text-sm text-slate-500">
-                    {category.description}
-                  </p>
-                )}
+              <li
+                className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
+                key={getItemId(category)}
+              >
+                <div>
+                  <p className="font-semibold">{category.name || "Unnamed category"}</p>
+                  {category.description && (
+                    <p className="mt-1 text-sm text-slate-500">
+                      {category.description}
+                    </p>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    className="rounded-lg border border-slate-300 px-3 py-2 font-semibold hover:bg-slate-50 disabled:opacity-60"
+                    disabled={saving || Boolean(busyCategoryId)}
+                    onClick={() => {
+                      setError("");
+                      setNotice("");
+                      setEditingCategory(category);
+                    }}
+                    type="button"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    className="rounded-lg border border-red-200 px-3 py-2 font-semibold text-red-600 hover:bg-red-50 disabled:opacity-60"
+                    disabled={saving || Boolean(busyCategoryId)}
+                    onClick={() => void removeCategory(category)}
+                    type="button"
+                  >
+                    {busyCategoryId === getId(category) ? "Deleting..." : "Delete"}
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
         )}
       </section>
-      <p className="text-sm text-slate-500">
-        Category editing and deletion are not available in the documented API.
-      </p>
     </div>
   );
 }
@@ -635,14 +714,249 @@ function AdminProducts() {
 }
 
 function AdminUsers() {
+  const [users, setUsers] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalUsers, setTotalUsers] = useState(0);
+  const [searchDraft, setSearchDraft] = useState("");
+  const [search, setSearch] = useState("");
+  const [role, setRole] = useState("");
+  const [isActive, setIsActive] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [busyUserId, setBusyUserId] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadUsers() {
+      setLoading(true);
+      setError("");
+      try {
+        const result = await getAdminUsers({
+          page,
+          limit: 20,
+          search,
+          role,
+          isActive,
+          signal: controller.signal,
+        });
+        setUsers(result.items);
+        setTotalUsers(result.total);
+        setTotalPages(result.totalPages);
+      } catch (requestError) {
+        if (requestError.name !== "AbortError") {
+          setError(requestError.message || "Unable to load users.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    queueMicrotask(() => {
+      if (!controller.signal.aborted) void loadUsers();
+    });
+    return () => controller.abort();
+  }, [page, search, role, isActive, reloadKey]);
+
+  function applyFilters(event) {
+    event.preventDefault();
+    setPage(1);
+    setSearch(searchDraft.trim());
+  }
+
+  async function toggleUserActive(user) {
+    const userId = getId(user);
+    const nextIsActive = !user.isActive;
+    if (
+      !nextIsActive &&
+      !window.confirm(`Lock the account for "${user.email}"?`)
+    ) {
+      return;
+    }
+
+    setBusyUserId(userId);
+    setError("");
+    setNotice("");
+    try {
+      const response = await setUserActive(userId, nextIsActive);
+      setUsers((current) =>
+        current.map((item) =>
+          String(getId(item)) === String(userId) ? response.data : item,
+        ),
+      );
+      setNotice(response.message || "Account status updated.");
+    } catch (requestError) {
+      setError(requestError.message || "Unable to update account status.");
+    } finally {
+      setBusyUserId("");
+    }
+  }
+
   return (
-    <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900">
-      <h2 className="text-lg font-bold">User management is not connected</h2>
-      <p className="mt-2 text-sm leading-6">
-        The API guide does not define an admin endpoint for listing or managing
-        users. No user data or management actions are fabricated here.
-      </p>
-    </section>
+    <div className="space-y-6">
+      {error && (
+        <ErrorMessage onRetry={() => setReloadKey((current) => current + 1)}>
+          {error}
+        </ErrorMessage>
+      )}
+      {notice && (
+        <p className="rounded-xl bg-green-50 p-4 text-green-700" role="status">
+          {notice}
+        </p>
+      )}
+
+      <form
+        className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2 xl:grid-cols-4"
+        onSubmit={applyFilters}
+      >
+        <label className="text-sm font-semibold xl:col-span-2">
+          Search users
+          <input
+            className="mt-2 block w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal"
+            onChange={(event) => setSearchDraft(event.target.value)}
+            placeholder="Name or email"
+            value={searchDraft}
+          />
+        </label>
+        <label className="text-sm font-semibold">
+          Role
+          <select
+            className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-normal"
+            onChange={(event) => {
+              setPage(1);
+              setRole(event.target.value);
+            }}
+            value={role}
+          >
+            <option value="">All roles</option>
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+        </label>
+        <label className="text-sm font-semibold">
+          Account status
+          <select
+            className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-normal"
+            onChange={(event) => {
+              setPage(1);
+              setIsActive(event.target.value);
+            }}
+            value={isActive}
+          >
+            <option value="">All statuses</option>
+            <option value="true">Active</option>
+            <option value="false">Locked</option>
+          </select>
+        </label>
+        <button
+          className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-60 sm:col-span-2 xl:col-span-4 xl:justify-self-start"
+          disabled={loading}
+          type="submit"
+        >
+          Apply filters
+        </button>
+      </form>
+
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="border-b border-slate-100 px-5 py-4">
+          <h2 className="font-bold">Users</h2>
+          {!loading && (
+            <p className="mt-1 text-sm text-slate-500">
+              {totalUsers} account{totalUsers === 1 ? "" : "s"}
+            </p>
+          )}
+        </div>
+        {loading ? (
+          <p className="p-6 text-slate-600">Loading users...</p>
+        ) : users.length === 0 ? (
+          <p className="p-6 text-slate-500">No users found.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[800px] text-left text-sm">
+              <thead className="bg-slate-100 text-xs uppercase tracking-wider text-slate-600">
+                <tr>
+                  <th className="px-5 py-4">Name</th>
+                  <th className="px-5 py-4">Email</th>
+                  <th className="px-5 py-4">Phone</th>
+                  <th className="px-5 py-4">Role</th>
+                  <th className="px-5 py-4">Status</th>
+                  <th className="px-5 py-4">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {users.map((user) => {
+                  const userId = getId(user);
+                  return (
+                    <tr key={userId}>
+                      <td className="px-5 py-4 font-semibold">
+                        {user.fullName || user.name || "Unnamed user"}
+                      </td>
+                      <td className="px-5 py-4">{user.email || "—"}</td>
+                      <td className="px-5 py-4">{user.phone || "—"}</td>
+                      <td className="px-5 py-4 capitalize">{user.role || "user"}</td>
+                      <td className="px-5 py-4">
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                            user.isActive
+                              ? "bg-green-50 text-green-700"
+                              : "bg-red-50 text-red-700"
+                          }`}
+                        >
+                          {user.isActive ? "Active" : "Locked"}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <button
+                          className={`rounded-lg border px-3 py-2 font-semibold disabled:opacity-60 ${
+                            user.isActive
+                              ? "border-red-200 text-red-600 hover:bg-red-50"
+                              : "border-green-200 text-green-700 hover:bg-green-50"
+                          }`}
+                          disabled={busyUserId === userId || !userId}
+                          onClick={() => void toggleUserActive(user)}
+                          type="button"
+                        >
+                          {busyUserId === userId
+                            ? "Updating..."
+                            : user.isActive
+                              ? "Lock account"
+                              : "Unlock account"}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <div className="flex items-center justify-end gap-3">
+        <button
+          className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-50"
+          disabled={page <= 1 || loading}
+          onClick={() => setPage((current) => current - 1)}
+          type="button"
+        >
+          Previous
+        </button>
+        <span className="text-sm text-slate-600">
+          Page {page} of {totalPages}
+        </span>
+        <button
+          className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-50"
+          disabled={page >= totalPages || loading}
+          onClick={() => setPage((current) => current + 1)}
+          type="button"
+        >
+          Next
+        </button>
+      </div>
+    </div>
   );
 }
 

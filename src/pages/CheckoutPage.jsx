@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Header from "../components/Header.jsx";
 import {
   createOrder,
@@ -96,8 +96,8 @@ function CheckoutPage() {
       const orderId = order._id || order.id;
       navigate(
         orderId
-          ? `/pages/order-status.html?orderId=${encodeURIComponent(orderId)}`
-          : "/pages/order-status.html",
+          ? `/pages/order-status?orderId=${encodeURIComponent(orderId)}`
+          : "/pages/order-status",
       );
     } catch (orderError) {
       setError(orderError.message || "Unable to place your order.");
@@ -125,12 +125,12 @@ function CheckoutPage() {
           >
             {error}
             {!user && (
-              <a
+              <Link
                 className="ml-2 font-bold underline"
-                href="/pages/LoginRegister.html"
+                to="/pages/LoginRegister"
               >
                 Sign in
-              </a>
+              </Link>
             )}
           </div>
         )}
@@ -205,7 +205,15 @@ function CheckoutPage() {
               Order summary
             </h2>
             {cart.length === 0 ? (
-              <p className="mt-6 text-sm text-slate-500">Your cart is empty.</p>
+              <div className="mt-6">
+                <p className="text-sm text-slate-500">Your cart is empty.</p>
+                <Link
+                  className="mt-3 inline-block font-semibold text-red-600 hover:text-red-700"
+                  to="/pages/product"
+                >
+                  Browse products
+                </Link>
+              </div>
             ) : (
               <ul className="mt-6 space-y-4 border-b border-slate-200 pb-6">
                 {cart.map((item) => (

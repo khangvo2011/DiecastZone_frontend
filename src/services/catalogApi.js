@@ -1,5 +1,5 @@
 const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:3000"
+  import.meta.env.VITE_API_BASE_URL || "https://diecastzone-backend.onrender.com"
 ).replace(/\/+$/, "");
 
 async function getJson(path, signal) {
@@ -97,6 +97,24 @@ export async function deleteProduct(id) {
 
 export async function createCategory(payload) {
   return sendJson("/categories", "POST", payload, true);
+}
+
+export async function updateCategory(id, payload) {
+  return sendJson(
+    `/categories/${encodeURIComponent(id)}`,
+    "PUT",
+    payload,
+    true,
+  );
+}
+
+export async function deleteCategory(id) {
+  return sendJson(
+    `/categories/${encodeURIComponent(id)}`,
+    "DELETE",
+    undefined,
+    true,
+  );
 }
 
 export async function registerUser(payload) {
@@ -202,6 +220,44 @@ export async function getAuditLogs({
     items: result.items,
     totalPages: Number(result.totalPages) || 1,
   };
+}
+
+export async function getAdminUsers({
+  page = 1,
+  limit = 20,
+  search = "",
+  role = "",
+  isActive = "",
+  signal,
+} = {}) {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (search.trim()) params.set("search", search.trim());
+  if (role) params.set("role", role);
+  if (isActive !== "") params.set("isActive", isActive);
+
+  const body = await getJson(`/admin/users?${params.toString()}`, signal);
+  if (!Array.isArray(body?.items)) {
+    throw new Error("The admin user response did not contain a list.");
+  }
+
+  return {
+    items: body.items,
+    total: Number(body.total) || 0,
+    totalPages: Number(body.totalPages) || 1,
+  };
+}
+
+export async function setUserActive(id, isActive) {
+  const body = await sendJson(
+    `/admin/users/${encodeURIComponent(id)}/active`,
+    "PATCH",
+    { isActive },
+    true,
+  );
+  if (!body?.data || typeof body.data !== "object") {
+    throw new Error("The account status response did not contain a user.");
+  }
+  return body;
 }
 
 export async function updateOrderStatus(id, status) {

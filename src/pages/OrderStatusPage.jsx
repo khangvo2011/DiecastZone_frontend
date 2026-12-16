@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Header from "../components/Header.jsx";
 import {
   cancelOrder,
@@ -120,12 +120,12 @@ function OrderStatusPage() {
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
           <strong>Total: {formatPrice(order.total)}</strong>
           {orderId && (
-            <a
+            <Link
               className="text-sm font-semibold text-red-600 hover:text-red-700"
-              href={`/pages/order-status.html?orderId=${encodeURIComponent(orderId)}`}
+              to={`/pages/order-status?orderId=${encodeURIComponent(orderId)}`}
             >
               View details
-            </a>
+            </Link>
           )}
         </div>
         {order.status === "pending" && orderId && (
@@ -165,12 +165,12 @@ function OrderStatusPage() {
           >
             <p>{error}</p>
             {!localStorage.getItem("diecastzone_token") && (
-              <a
+              <Link
                 className="mt-3 inline-block font-bold underline"
-                href="/pages/LoginRegister.html"
+                to="/pages/LoginRegister"
               >
                 Sign in
-              </a>
+              </Link>
             )}
             <button
               className="ml-4 font-semibold underline"
@@ -188,12 +188,12 @@ function OrderStatusPage() {
           </p>
         ) : selectedOrder ? (
           <section className="mt-8">
-            <a
+            <Link
               className="mb-4 inline-block text-sm font-semibold text-red-600"
-              href="/pages/order-status.html"
+              to="/pages/order-status"
             >
               ← All orders
-            </a>
+            </Link>
             {renderOrder(selectedOrder)}
             {selectedOrder.shipping && (
               <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-6">
@@ -212,12 +212,12 @@ function OrderStatusPage() {
             <p className="mx-auto mt-2 max-w-md text-slate-500">
               Your orders will appear here after you complete checkout.
             </p>
-            <a
-              href="/pages/product.html"
+            <Link
+              to="/pages/product"
               className="mt-7 inline-flex rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white hover:bg-red-700"
             >
               Start shopping
-            </a>
+            </Link>
           </section>
         ) : null}
       </main>

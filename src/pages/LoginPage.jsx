@@ -32,7 +32,7 @@ function LoginPage() {
         }
 
         await registerUser({
-          fullName: formData.get("fullName"),
+          name: formData.get("name"),
           email: formData.get("email"),
           password: formData.get("password"),
           phone: formData.get("phone"),
@@ -209,7 +209,7 @@ function LoginPage() {
                 <label htmlFor={"reg-name"} className={"block mb-2 text-xs font-semibold font-mono uppercase tracking-wide"}>
                   Full name
                 </label>
-                <input id={"reg-name"} name="fullName" type={"text"} autoComplete={"name"} placeholder={"Your full name"} required className={"w-full h-12 px-4 bg-surface border border-ink-black rounded-dz outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"} />
+                <input id={"reg-name"} name="name" type={"text"} autoComplete={"name"} placeholder={"Your full name"} required className={"w-full h-12 px-4 bg-surface border border-ink-black rounded-dz outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"} />
               </div>
 
               <div>
